@@ -62,7 +62,7 @@
 
   // The artwork is inlined (not an <img>) so the page CSS can animate it
   // and dim it with the lights toggle.
-  fetch('scene/porch.svg?v=48')
+  fetch('scene/porch.svg?v=53')
     .then(function (r) { return r.ok ? r.text() : ''; })
     .then(function (svg) {
       scene.insertAdjacentHTML('afterbegin', svg);
@@ -225,7 +225,6 @@
     { x: 118, y: 742, s: 1.1, f: 1, dx: -64, dy: 0, clip: [94, 0, 1506, 900] },
     { x: 720, y: 930, s: 1.4, f: 1, dx: 0, dy: 100, clip: [0, 0, 1600, 900] },
     { x: 1426, y: 892, s: 1.1, f: -1, dx: 60, dy: 0, clip: [0, 0, 1448, 900] },
-    { x: 440, y: 694, s: .9, f: 1, dx: 0, dy: 60, clip: [0, 0, 1600, 690] },
     { x: 1096, y: 694, s: .9, f: -1, dx: 0, dy: 60, clip: [0, 0, 1600, 690] }
   ];
   function startTurkey() {
@@ -345,7 +344,7 @@
     json('https://status.willcolumbia.me/runs.json').then(function (d) {
       if (d.status !== 'ok' && d.status !== 'stale') throw d.status;
       return d;
-    }).catch(function () { return json('data/runs.json?v=48'); }).then(function (d) {
+    }).catch(function () { return json('data/runs.json?v=53'); }).then(function (d) {
       var runs = (d && d.recent) || [];
       list.textContent = '';
       if (!runs.length) {
@@ -849,9 +848,13 @@
     clearTimeout(scoreTimer);
     scoreTimer = setTimeout(loadScore, ms);
   }
+  // Off-season switch: false hides the scoreboard and stops checking ESPN
+  // (game day included). Set it back to true when the season starts.
+  var SEASON_ON = false;
+  if (!SEASON_ON) document.body.classList.add('offseason');
   function loadScore() {
     var svg = scene.querySelector('svg');
-    if (!svg || !svg.querySelector('#scoreboard')) return;
+    if (!SEASON_ON || !svg || !svg.querySelector('#scoreboard')) return;
     getJSON(ESPN + 'teams/2579/schedule').then(function (data) {
       var now = Date.now();
       var today = etDate(now);

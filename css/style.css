@@ -194,6 +194,27 @@ body.cheering #turkey-slide,body.cheering #turkey-gobble{visibility:hidden!impor
 .runs-list{display:flex;flex-direction:column;gap:10px}
 .kv[hidden]{display:none}
 
+/* off-season: the scoreboard and its click box come down until the season starts again */
+body.offseason #scoreboard,body.offseason #score-link{display:none}
+/* ...and a chess board mid-game goes on the desk behind the phone; now and then a knight jumps and a bishop slides */
+.chessboard,#hs-chess{display:none}
+body.offseason .chessboard{display:inline}
+body.offseason #hs-chess{display:block}
+.chess-move2{animation:chessmove2 16s ease-in-out infinite}
+@keyframes chessmove2{0%,62%,100%{transform:translate(0,0)}68%,86%{transform:translate(65.2px,19.5px)}}
+.chess-move2{animation:chessmove2 16s ease-in-out infinite}
+@keyframes chessmove2{0%,62%,100%{transform:translate(0,0)}68%,86%{transform:translate(66.0px,15.0px)}}
+.chess-move2{animation:chessmove2 16s ease-in-out infinite}
+@keyframes chessmove2{0%,62%,100%{transform:translate(0,0)}68%,86%{transform:translate(74.2px,24.8px)}}
+.chess-move1{animation:chessmove1 16s ease-in-out infinite}
+@keyframes chessmove1{0%,42%{transform:translate(0,0)}46%{transform:translate(-10.5px,-18.2px)}50%,92%{transform:translate(-20.9px,-16.5px)}96%,100%{transform:translate(0,0)}}
+.chess-move2{animation:chessmove2 16s ease-in-out infinite}
+@keyframes chessmove2{0%,62%,100%{transform:translate(0,0)}68%,86%{transform:translate(66.0px,15.0px)}}
+.chess-move1{animation:chessmove1 16s ease-in-out infinite}
+@keyframes chessmove1{0%,42%{transform:translate(0,0)}46%{transform:translate(-10.1px,-15.0px)}50%,92%{transform:translate(-20.3px,-10.0px)}96%,100%{transform:translate(0,0)}}
+.chess-move1{animation:chessmove1 16s ease-in-out infinite}
+@keyframes chessmove1{0%,42%{transform:translate(0,0)}46%{transform:translate(-9.9px,-16.5px)}50%,92%{transform:translate(-19.8px,-13.0px)}96%,100%{transform:translate(0,0)}}
+
 /* sunset (click the moon; ?sunset starts there): warm sky and water, the sun in place of the moon, softer vignette */
 .dusk{opacity:0;visibility:hidden;transition:opacity 2.6s ease .5s,visibility 0s linear 3.1s}
 body.sunset .dusk{opacity:1;visibility:visible;transition:opacity 2.6s ease .5s,visibility 0s}
