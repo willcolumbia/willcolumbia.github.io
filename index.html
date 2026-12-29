@@ -12,11 +12,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080706'/%3E%3Cellipse cx='16' cy='17' rx='7' ry='9' fill='%23ffd9a3'/%3E%3Crect x='13' y='5' width='6' height='5' fill='%23e0a45e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KF12NL5LZW"></script>
-<script src="js/analytics.js?v=57"></script>
-<link rel="stylesheet" href="css/style.css?v=57">
+<script src="js/analytics.js?v=59"></script>
+<link rel="stylesheet" href="css/style.css?v=59">
 </head>
 <body>
 <div class="page">
@@ -36,6 +36,8 @@
 <button class="hs" type="button" data-open="training" aria-label="Race countdown calendar: training" style="left:15.7%;top:17.3%;width:5.2%;height:11.4%"><span class="hs-label below">Race countdown</span></button>
 <button class="hs" type="button" id="bottle-btn" hidden aria-label="Message in a bottle: open the note" style="left:0;top:61.2%;width:2.8%;height:5.2%"><span class="hs-label above-left">Message in a bottle</span></button>
 <a class="hs" id="hs-chess" href="https://chess.willcolumbia.me" target="_blank" rel="noopener" aria-label="Chess board: play on my Chess Teacher app" style="left:18.2%;top:72.4%;width:16%;height:13.1%"><span class="hs-label above-left">Play chess ↗</span></a>
+<button class="hs" id="hs-pegboard" type="button" data-open="skills" aria-label="Pegboard of tools: skills map" style="left:6.5%;top:54.2%;width:10.8%;height:12.2%"><span class="hs-label above-left">Skills</span></button>
+<button class="hs" id="hs-whiteboard" type="button" data-open="whiteboard" aria-label="Whiteboard: the done list" style="left:18.25%;top:52.7%;width:15.25%;height:13.6%"><span class="hs-label above-left">The done list</span></button>
 <a class="hs" id="score-link" href="https://www.espn.com/college-football/team/_/id/2579/south-carolina-gamecocks" target="_blank" rel="noopener" aria-label="Gamecocks scoreboard: open on ESPN" style="left:7%;top:52.7%;width:13.1%;height:13.6%"><span class="hs-label above-left">Gamecocks score ↗</span></a>
 <button class="hs" type="button" data-open="training" aria-label="Look at the gym bag and weights: training and my last 4 runs" style="left:0.2%;top:86.2%;width:15.1%;height:13.2%"><span class="hs-label above-left">Training</span></button>
 
@@ -75,6 +77,7 @@
 <div class="panel-body">
 
 <div class="view" data-view="projects" data-path="~/desk/laptop" hidden>
+<div class="chips" role="tablist" aria-label="Laptop views"><button type="button" class="chip on" role="tab" aria-selected="true" data-open="projects">LS PROJECTS</button><button type="button" class="chip" role="tab" aria-selected="false" data-open="projects/log">GIT LOG</button></div>
 <div class="prompt"><span class="dollar">$</span> ls -la ~/projects</div>
 <div class="stack">
 <button type="button" class="row" data-open="projects/chess-teacher"><span class="perm">drwxr-xr-x  chess-teacher/</span><span class="name">Chess Teacher</span><span class="val">Python · Flask · Stockfish</span></button>
@@ -85,6 +88,30 @@
 <div class="comment">These are projects that I have worked on either in my own time, or done for school.</div>
 <div class="stack"><span class="h4">stack/backend/</span><div class="tags"><span class="tag teal">C++</span><span class="tag teal">Python</span><span class="tag teal">Java</span><span class="tag teal">Node.js</span><span class="tag teal">Django</span></div></div>
 <div class="stack"><span class="h4">stack/frontend/</span><div class="tags"><span class="tag amber">HTML</span><span class="tag amber">CSS</span><span class="tag amber">JavaScript</span><span class="tag amber">React</span></div></div>
+</div>
+
+<div class="view" data-view="projects/log" data-path="~/desk/laptop" hidden>
+<div class="chips" role="tablist" aria-label="Laptop views"><button type="button" class="chip" role="tab" aria-selected="false" data-open="projects">LS PROJECTS</button><button type="button" class="chip on" role="tab" aria-selected="true" data-open="projects/log">GIT LOG</button></div>
+<div class="prompt"><span class="dollar">$</span> git log --oneline --all</div>
+<div class="chips" role="group" aria-label="Filter the log" id="pl-filter"></div>
+<div class="gl" id="pl-log"><p class="subtle">Loading the log...</p></div>
+<div class="comment" id="pl-sum">Things I have built or fixed, at work and at home. Click a line to expand it.</div>
+</div>
+
+<div class="view" data-view="skills" data-path="~/porch/pegboard" hidden>
+<div class="prompt"><span class="dollar">$</span> skills --by-project</div>
+<div class="subtle" id="sk-sum">Every tool I have used, and the projects that prove it.</div>
+<div class="h4" id="sk-head"></div>
+<div class="stack-6" id="sk-uses"></div>
+<div class="sk" id="sk-grid"></div>
+</div>
+
+<div class="view" data-view="whiteboard" data-path="~/porch/whiteboard" hidden>
+<div class="prompt"><span class="dollar">$</span> cat ~/porch/whiteboard</div>
+<div class="stats"><div class="stat"><b id="wbs-all">0</b><span>DONE</span></div><div class="stat"><b id="wbs-work">0</b><span>AT WORK</span></div><div class="stat"><b id="wbs-home">0</b><span>AT HOME</span></div><div class="stat"><b id="wbs-tools">0</b><span>TOOLS</span></div></div>
+<div class="subtle">Every sticky note is a task I closed out. Yellow is work, teal is home. Click one for the details.</div>
+<div class="notes" id="wb-notes-list"><p class="subtle">Loading the board...</p></div>
+<div class="tags"><button type="button" class="btn" data-open="projects/log">Full log</button><button type="button" class="btn" data-open="skills">Skills map</button></div>
 </div>
 
 <div class="view" data-view="projects/pitstop-pro" data-path="~/desk/laptop/pitstop-pro" hidden>
@@ -334,6 +361,6 @@
 </footer>
 </div>
 
-<script src="js/main.js?v=57"></script>
+<script src="js/main.js?v=59"></script>
 </body>
 </html>

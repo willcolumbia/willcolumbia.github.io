@@ -62,7 +62,7 @@
 
   // The artwork is inlined (not an <img>) so the page CSS can animate it
   // and dim it with the lights toggle.
-  fetch('scene/porch.svg?v=57')
+  fetch('scene/porch.svg?v=59')
     .then(function (r) { return r.ok ? r.text() : ''; })
     .then(function (svg) {
       scene.insertAdjacentHTML('afterbegin', svg);
@@ -74,6 +74,7 @@
       startTurkey();
       updateRace();
       loadRunLog();
+      loadProjects();
       startBottle();
       startFootball();
       startSanta();
@@ -347,7 +348,7 @@
     json('https://status.willcolumbia.me/runs.json').then(function (d) {
       if (d.status !== 'ok' && d.status !== 'stale') throw d.status;
       return d;
-    }).catch(function () { return json('data/runs.json?v=57'); }).then(function (d) {
+    }).catch(function () { return json('data/runs.json?v=59'); }).then(function (d) {
       var runs = (d && d.recent) || [];
       list.textContent = '';
       if (!runs.length) {
@@ -377,6 +378,231 @@
       }
     }).catch(function () {
       list.textContent = 'Couldn\'t reach the run log right now.';
+    });
+  }
+
+  // Project log: projects logged from my phone (or by Claude) in the goal
+  // tracker on the homelab. Public ones are served at
+  // status.willcolumbia.me/projects.json and fill the laptop's git log, the
+  // pegboard's skills map and the whiteboard. On localhost a local copy
+  // (data/projects.local.json, not in git) stands in so drafts can be previewed.
+  var projects = [];
+  function loadProjects() {
+    var local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+    var url = local ? 'data/projects.local.json?' + Date.now() : 'https://status.willcolumbia.me/projects.json';
+    fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
+      projects = (d && d.projects) || [];
+      renderLog('all');
+      renderSkills(d.skills || []);
+      renderWhiteboard(d.skills || []);
+    }).catch(function () {
+      document.getElementById('pl-log').textContent = 'Couldn\'t reach the project log right now.';
+      document.getElementById('wb-notes-list').textContent = 'Couldn\'t reach the board right now.';
+    });
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function niceDate(iso, short) {
+    var d = new Date(iso + 'T12:00:00');
+    var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+    return short ? m + ' ' + d.getDate() : m + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+  function shortHash(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ('0000000' + (h >>> 0).toString(16)).slice(-7);
+  }
+  function kindTag(k) { return el('span', 'kind ' + k, k.toUpperCase()); }
+
+  function renderLog(filter, openId) {
+    var log = document.getElementById('pl-log');
+    var bar = document.getElementById('pl-filter');
+    var work = projects.filter(function (p) { return p.kind === 'work'; }).length;
+    var home = projects.length - work;
+    bar.textContent = '';
+    [['all', 'ALL ' + projects.length], ['work', 'WORK ' + work], ['home', 'HOME ' + home]].forEach(function (f) {
+      if (f[0] !== 'all' && !(f[0] === 'work' ? work : home)) return;
+      var b = el('button', 'chip' + (filter === f[0] ? ' on' : ''), f[1]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', filter === f[0]);
+      b.addEventListener('click', function () { renderLog(f[0]); });
+      bar.appendChild(b);
+    });
+    log.textContent = '';
+    var shown = projects.filter(function (p) { return filter === 'all' || p.kind === filter; });
+    if (!shown.length) log.appendChild(el('p', 'subtle', 'Nothing logged yet. Check back soon.'));
+    shown.forEach(function (p) {
+      var line = el('button', 'ln');
+      line.type = 'button';
+      line.setAttribute('aria-expanded', p.id === openId);
+      line.appendChild(el('span', 'h', shortHash(p.id)));
+      var txt = el('span');
+      txt.appendChild(el('span', 'msg', p.title + ' '));
+      txt.appendChild(kindTag(p.kind));
+      txt.appendChild(document.createElement('br'));
+      txt.appendChild(el('span', 'meta', niceDate(p.date)));
+      line.appendChild(txt);
+      var more = el('div', 'show');
+      more.hidden = p.id !== openId;
+      // Plain sections: a small label over readable text. "What I did" is
+      // split into one bullet per sentence so it scans; the result stands out.
+      function sec(label, cls) {
+        var box = el('div', 'sec' + (cls ? ' ' + cls : ''));
+        box.appendChild(el('div', 'sec-k', label));
+        more.appendChild(box);
+        return box;
+      }
+      if (p.problem) sec('The problem').appendChild(el('p', null, p.problem));
+      if (p.did) {
+        var ul = el('ul');
+        p.did.replace(/([.!?])\s+(?=[A-Z])/g, '$1\n').split('\n').forEach(function (t) { ul.appendChild(el('li', null, t)); });
+        sec('What I did').appendChild(ul);
+      }
+      if (p.result) sec('Result', 'res').appendChild(el('p', null, p.result));
+      if (p.tools.length) {
+        var tags = el('div', 'tags');
+        p.tools.forEach(function (t) { tags.appendChild(el('span', 'tag ' + (p.kind === 'work' ? 'amber' : 'teal'), t)); });
+        sec('Tools').appendChild(tags);
+      }
+      if (p.link) {
+        var a = el('a', null, p.link.replace(/^https:\/\//, '') + ' \u2197');
+        a.href = p.link; a.target = '_blank'; a.rel = 'noopener';
+        more.appendChild(a);
+      }
+      line.addEventListener('click', function () {
+        var open = line.getAttribute('aria-expanded') !== 'true';
+        line.setAttribute('aria-expanded', open);
+        more.hidden = !open;
+      });
+      log.appendChild(line);
+      log.appendChild(more);
+    });
+    document.getElementById('pl-sum').textContent = projects.length
+      ? projects.length + (projects.length === 1 ? ' project' : ' projects') + ' \u00b7 ' + work + ' at work \u00b7 ' + home + ' at home. Click a line to expand it.'
+      : 'Things I have built or fixed, at work and at home.';
+  }
+
+  function openLog(id) {
+    show('projects/log');
+    renderLog('all', id);
+    var line = document.querySelector('#pl-log .ln[aria-expanded="true"]');
+    if (line) line.scrollIntoView({ block: 'nearest' });
+  }
+
+  function renderSkills(skills) {
+    var grid = document.getElementById('sk-grid');
+    var top = skills.length ? skills[0].count : 1;
+    grid.textContent = '';
+    document.getElementById('sk-sum').textContent = skills.length
+      ? skills.length + ' tools across ' + projects.length + (projects.length === 1 ? ' project' : ' projects') + '. Click one to see where I used it.'
+      : 'Nothing logged yet. Check back soon.';
+    function pick(s, btn) {
+      grid.querySelectorAll('.skb').forEach(function (b) { b.setAttribute('aria-pressed', b === btn); });
+      document.getElementById('sk-head').textContent = s.name.toUpperCase() + ' \u00b7 used in ' + s.count + (s.count === 1 ? ' project' : ' projects');
+      var uses = document.getElementById('sk-uses');
+      uses.textContent = '';
+      s.projects.forEach(function (id) {
+        var p = projects.filter(function (x) { return x.id === id; })[0];
+        if (!p) return;
+        var b = el('button', 'row inline');
+        b.type = 'button';
+        b.appendChild(el('span', 'lbl', p.title));
+        b.appendChild(el('span', 'val', 'git log \u203a'));
+        b.addEventListener('click', function () { openLog(p.id); });
+        uses.appendChild(b);
+      });
+    }
+    skills.forEach(function (s, i) {
+      var b = el('button', 'skb');
+      b.type = 'button';
+      var nm = el('span', 'nm');
+      nm.appendChild(el('span', null, s.name));
+      nm.appendChild(el('span', 'ct', String(s.count)));
+      b.appendChild(nm);
+      var bar = el('span', 'skbar');
+      var fill = el('i');
+      fill.style.width = Math.round(100 * s.count / top) + '%';
+      bar.appendChild(fill);
+      b.appendChild(bar);
+      b.addEventListener('click', function () { pick(s, b); });
+      grid.appendChild(b);
+      if (i === 0) pick(s, b);
+    });
+  }
+
+  // Whiteboard: "the done list". Every logged task is a sticky note with a
+  // check on it, yellow for work and teal for home, newest first.
+  var NOTE_COLOR = { work: '#ffe27a', home: '#a8e6dc' };
+  function renderWhiteboard(skills) {
+    var work = projects.filter(function (p) { return p.kind === 'work'; }).length;
+    document.getElementById('wbs-all').textContent = projects.length;
+    document.getElementById('wbs-work').textContent = work;
+    document.getElementById('wbs-home').textContent = projects.length - work;
+    document.getElementById('wbs-tools').textContent = skills.length;
+    var wall = document.getElementById('wb-notes-list');
+    wall.textContent = '';
+    if (!projects.length) wall.appendChild(el('p', 'subtle', 'Nothing on the board yet. Check back soon.'));
+    projects.forEach(function (p, i) {
+      var n = el('button', 'note ' + p.kind);
+      n.type = 'button';
+      n.style.setProperty('--tilt', [-1.6, 1.2, -0.6, 1.8, -1.2, 0.8][i % 6] + 'deg');
+      n.setAttribute('aria-label', 'Done: ' + p.title + ', ' + niceDate(p.date) + '. Open in the git log');
+      var top = el('span', 'note-top');
+      top.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+      top.appendChild(el('span', null, niceDate(p.date, true) + ' \u00b7 ' + p.kind.toUpperCase()));
+      n.appendChild(top);
+      n.appendChild(el('span', 'note-title', p.title));
+      n.addEventListener('click', function () { openLog(p.id); });
+      wall.appendChild(n);
+    });
+
+    // the board itself: up to 8 notes, 4 across and 2 down
+    var svg = scene.querySelector('svg');
+    if (!svg || !svg.querySelector('#wb-notes')) return;
+    svg.querySelector('#wb-count').textContent = projects.length + ' DONE';
+    var NS = 'http://www.w3.org/2000/svg';
+    function node(tag, attrs, text) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      return e;
+    }
+    function lines(title) {
+      var out = [''];
+      title.toUpperCase().split(/\s+/).forEach(function (w) {
+        var cur = out[out.length - 1];
+        if ((cur + ' ' + w).trim().length <= 9) out[out.length - 1] = (cur + ' ' + w).trim();
+        else out.push(w.slice(0, 9));
+      });
+      if (out.length > 3) { out = out.slice(0, 3); out[2] = out[2].slice(0, 7) + '..'; }
+      return out;
+    }
+    var g = svg.querySelector('#wb-notes');
+    while (g.firstChild) g.removeChild(g.firstChild);
+    var extra = projects.length > 8 ? projects.length - 7 : 0;
+    var shown = projects.slice(0, extra ? 7 : 8);
+    shown.concat(extra ? [{ more: extra }] : []).forEach(function (p, i) {
+      var x = 301 + (i % 4) * 57, y = 499 + Math.floor(i / 4) * 42;
+      var tilt = [-3, 2, -1.5, 3, 2.5, -2, 1, -2.5][i];
+      var note = node('g', { transform: 'translate(' + (x + 26) + ' ' + (y + 19) + ') rotate(' + tilt + ')' });
+      note.appendChild(node('rect', { x: -25, y: -18, width: 52, height: 38, fill: '#000', opacity: '.18' }));
+      note.appendChild(node('rect', { x: -26, y: -19, width: 52, height: 38, fill: p.more ? '#f2e3c4' : NOTE_COLOR[p.kind] || NOTE_COLOR.work }));
+      note.appendChild(node('rect', { x: -9, y: -22, width: 18, height: 6, fill: '#fff', opacity: '.55' }));
+      if (p.more) {
+        note.appendChild(node('text', { x: 0, y: 2, 'text-anchor': 'middle', 'font-size': 8, fill: '#3a2a1a' }, '+' + p.more));
+        note.appendChild(node('text', { x: 0, y: 11, 'text-anchor': 'middle', 'font-size': 6, fill: '#3a2a1a' }, 'MORE'));
+      } else {
+        note.appendChild(node('path', { d: 'M-22 -12 l3 3 l6 -7', fill: 'none', stroke: '#2a7a4a', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        lines(p.title).forEach(function (ln, k) {
+          note.appendChild(node('text', { x: -22, y: -1 + k * 8, 'font-size': 6, fill: '#2a2418' }, ln));
+        });
+      }
+      g.appendChild(note);
     });
   }
 
