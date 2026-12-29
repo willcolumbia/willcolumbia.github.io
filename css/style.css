@@ -239,7 +239,20 @@ body.aurora #aurora{opacity:1;visibility:visible;transition:opacity 2s ease}
 body.snowing .snow{opacity:1;visibility:visible;transition:opacity 1.2s ease}
 body.snowing .firefly,body.snowing .meteor{visibility:hidden}
 /* at Christmas the porch lights are Christmas lights, so the color choices step aside */
-body.xmas-on .lm-head,body.xmas-on .swatches{display:none}
+body.xmas-on .lm-head,body.xmas-on .swatches,body.nye-on .lm-head,body.nye-on .swatches{display:none}
+
+/* New Year's Eve (Dec 27 to Jan 2, or ?nye): fireworks, a banner, champagne, confetti */
+.nye{display:none}
+body.nye-on .nye{display:inline}
+/* the fireworks fade out while the sun is up and come back at night */
+.fireworks{transition:opacity 1.5s ease}
+body.sunset .fireworks{opacity:0;visibility:hidden;transition:opacity 1.5s ease,visibility 0s linear 1.5s}
+.fw{opacity:0;transform-box:fill-box;transform-origin:center;animation:fw 4.4s ease-out infinite}
+@keyframes fw{0%,6%{opacity:0;transform:scale(.08)}9%{opacity:1}48%{opacity:.95;transform:scale(1)}78%,100%{opacity:0;transform:scale(1.12) translateY(10px)}}
+.fw-trail{opacity:0;animation:fwtrail 4.4s linear infinite}
+@keyframes fwtrail{0%{opacity:0;transform:translateY(160px)}2%{opacity:.9}8%{opacity:.9;transform:translateY(0)}10%,100%{opacity:0;transform:translateY(0)}}
+.bubble{animation:bubble 2.2s linear infinite;opacity:0}
+@keyframes bubble{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-22px)}}
 /* the pop-up character: the turkey in November, an elf at Christmas (he gives the hints and does the rally towel) */
 .popup{display:none}
 body.autumn-on .popup,body.xmas-on .popup{display:inline}

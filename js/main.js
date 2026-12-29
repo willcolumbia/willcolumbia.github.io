@@ -62,7 +62,7 @@
 
   // The artwork is inlined (not an <img>) so the page CSS can animate it
   // and dim it with the lights toggle.
-  fetch('scene/porch.svg?v=53')
+  fetch('scene/porch.svg?v=57')
     .then(function (r) { return r.ok ? r.text() : ''; })
     .then(function (svg) {
       scene.insertAdjacentHTML('afterbegin', svg);
@@ -94,13 +94,16 @@
   fitWelcome();
   window.addEventListener('resize', fitWelcome);
 
-  // Thanksgiving garland for November, Christmas lights for December;
-  // ?thanksgiving or ?xmas previews either one any time.
-  var month = new Date().getMonth();
-  // Christmas wins: when it's on, none of the Thanksgiving pieces show.
-  var xmasOn = month === 11 || /[?&]xmas\b/.test(location.search);
+  // Thanksgiving in November, Christmas Dec 1 to 26, New Year's Eve Dec 27
+  // to Jan 2. ?thanksgiving, ?xmas or ?nye previews one any time.
+  var today = new Date();
+  var month = today.getMonth(), date = today.getDate();
+  var q = location.search;
+  var xmasOn = /[?&]xmas\b/.test(q) || (month === 11 && date <= 26 && !/[?&]nye\b/.test(q));
+  var nyeOn = !xmasOn && (/[?&]nye\b/.test(q) || (month === 11 && date >= 27) || (month === 0 && date <= 2));
   if (xmasOn) document.body.classList.add('xmas-on');
-  else if (month === 10 || /[?&]thanksgiving\b/.test(location.search)) document.body.classList.add('autumn-on');
+  else if (nyeOn) document.body.classList.add('nye-on');
+  else if (month === 10 || /[?&]thanksgiving\b/.test(q)) document.body.classList.add('autumn-on');
 
   // Every load starts from the bare porch: no open panel, no restored scroll.
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -316,7 +319,7 @@
   }
 
   // Race countdown on the calendar pinned to the screen (by calendar day).
-  var RACE_DAY = Date.UTC(2026, 11, 12);
+  var RACE_DAY = Date.UTC(2027, 3, 3); // Cooper River Bridge Run
   function updateRace() {
     var svg = scene.querySelector('svg');
     var big = svg && svg.querySelector('#race-days');
@@ -344,7 +347,7 @@
     json('https://status.willcolumbia.me/runs.json').then(function (d) {
       if (d.status !== 'ok' && d.status !== 'stale') throw d.status;
       return d;
-    }).catch(function () { return json('data/runs.json?v=53'); }).then(function (d) {
+    }).catch(function () { return json('data/runs.json?v=57'); }).then(function (d) {
       var runs = (d && d.recent) || [];
       list.textContent = '';
       if (!runs.length) {
@@ -475,7 +478,7 @@
     'I helped coach Riverside High School to its fifth straight 5A state title in the 2024-25 season.',
     'My home server runs 13 Docker containers, including the chess app you can find under Projects.',
     'This whole porch is drawn by hand in SVG, from the string lights down to the floorboards.',
-    'I\'m training for the Kiawah Island Half Marathon on December 12.',
+    'I\'m training for the Cooper River Bridge Run on April 3, a 10K over the Ravenel Bridge.',
     'I managed Greer Event Rentals for four and a half years, before and during college.',
     'I was a computer science teaching assistant at USC for a year and a half.',
     'My chess app lets you play against the Stockfish engine and learn standard openings.',
@@ -675,7 +678,8 @@
     { bulbs: ['#9ff0e4', '#7fd6cf'], wash: '#6fd8cc' },
     { bulbs: ['#ff5a6a', '#f6f1e7'], wash: '#e8737f' },
     { bulbs: ['#ff9a6b', '#ff7fa8', '#ffc46b'], wash: '#ff9d7e' },
-    { bulbs: ['#ff4a4a', '#4fe07a', '#ffcf5a', '#5aa8ff', '#fff4dc'], wash: '#ffcf9a' } // Christmas only
+    { bulbs: ['#ff4a4a', '#4fe07a', '#ffcf5a', '#5aa8ff', '#fff4dc'], wash: '#ffcf9a' }, // Christmas only
+    { bulbs: ['#ffd27a', '#fff4dc', '#e8c43a'], wash: '#ffd9a0' } // New Year's only: gold and champagne
   ];
   var WARM = ['#ffbf73', '#e0a45e', '#e0a45e'];
   var SVGNS = 'http://www.w3.org/2000/svg';
@@ -731,7 +735,7 @@
       pickPreset((k + d + swatches.length) % swatches.length, true);
     });
   });
-  pickPreset(xmasOn ? 6 : 0);
+  pickPreset(xmasOn ? 6 : nyeOn ? 7 : 0);
 
   // Gamecocks scoreboard on the ledge: the live game if one is on,
   // otherwise the most recent final (or the next game before the opener).
